@@ -32,7 +32,14 @@ def _plan_for(sid):
 def plan(m: Material):
     if not m.text.strip():
         raise HTTPException(400, "paste some study material first")
-    data, meta = agent.make_plan(m.text)
+    rec, m1 = agent.make_recall_plan(m.text)
+    try:
+        mcq, m2 = agent.make_mcq_bank(m.text)
+        rec["mcqs"] = mcq.get("mcqs", [])
+        meta = {"provider": m1.get("provider"), "model": f"{m1.get('model','')} + {m2.get('model','')}"}
+    except Exception:
+        meta = m1
+    data = rec
     mh = hashlib.sha256(m.text.encode()).hexdigest()[:16]
     (CACHE / f"{mh}.json").write_text(J.dumps(data))
     sid = db.save_session(data.get("topic","Untitled"), data.get("summary",""), mh)
@@ -40,10 +47,10 @@ def plan(m: Material):
 
 @app.post("/api/grade")
 def grade(a: Answer):
-    with db.conn() as c:
-        row = c.execute("SELECT prompt, expected FROM recall WHERE sid=? AND pid=? ORDER BY id DESC LIMIT 1", (a.sid, a.pid)).fetchone()
-    if not row: raise HTTPException(404, "prompt not found")
-    expected = J.loads(row["expected"]); prompt = row["prompt"]
+    plan = _plan_for(a.sid)
+    rp = next((r for r in plan.get("recall_prompts",[]) if r["id"]==a.pid), None)
+    if not rp: raise HTTPException(404, "prompt not found")
+    expected = rp["expected_points"]; prompt = rp["prompt"]
     if len(a.answer.strip()) < 8:
         return {"verdict":"too short","score":0,"hit_points":[],"missed_points":expected,
                 "hint":"Aim for 4-6 distinct points, not one line.","model_answer":""}
@@ -97,9 +104,9 @@ def done(sid:int):
 def home():
     return FileResponse("static/index.html")
 
-app.mount("/", StaticFiles(directory="static", html=True), name="static")
-
 @app.get("/api/sample")
 def sample():
     p = pathlib.Path(__file__).resolve().parents[1] / "seed" / "photosynthesis.md"
     return {"text": p.read_text()[:6000]}
+
+app.mount("/", StaticFiles(directory="static", html=True), name="static")
