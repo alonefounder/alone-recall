@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alone Recall — agentic study assistant</title>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header><div class="logo">🌅 Alone Recall</div><div id="model-badge" class="badge">…</div></header>
+<main>
+<section id="step-input">
+  <h1>Paste your study material. Get recalled on it.</h1>
+  <p class="sub">An agentic study loop for UPSC / IFoS / PSC aspirants: free recall first, MCQs one at a time, hints before answers, and a day 1 · 3 · 7 retest plan.</p>
+  <textarea id="material" rows="10" placeholder="Paste a chapter, notes or a PYQ theme discussion… (e.g. Photosynthesis: C3, C4 and CAM pathways)"></textarea>
+  <div class="row">
+    <button id="btn-plan" class="primary">Start recall session</button>
+    <button id="btn-sample" class="ghost">Try a sample (Photosynthesis)</button>
+  </div>
+</section>
+<section id="step-plan" hidden>
+  <h2 id="topic"></h2><p id="summary" class="sub"></p>
+  <h3>1 · Free recall</h3>
+  <div id="recall-list"></div>
+  <h3>2 · MCQ drill (one at a time)</h3>
+  <div id="mcq-box"><button id="btn-mcq" class="ghost">Start MCQ drill</button><div id="mcq-area"></div></div>
+  <div class="row"><button id="btn-done" class="primary">Finish & plan retests</button><span id="stats" class="badge"></span></div>
+  <div id="reviews-out"></div>
+</section>
+</main>
+<script src="/app.js"></script>
+</body></html>
