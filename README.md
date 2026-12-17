@@ -28,6 +28,15 @@ uvicorn app.main:app --reload
 # open http://127.0.0.1:8000
 ```
 
+## Screenshots
+
+![Home](docs/screenshot-home.png)
+![Session](docs/screenshot-recall.png)
+
+## Demo video script (docs/video-script.md)
+
+The submission requires a human-spoken walkthrough; the four beats and timings are in `docs/video-script.md`.
+
 ## Structure
 
 ```
